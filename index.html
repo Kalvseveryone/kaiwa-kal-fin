@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skrip Kaiwa: Kal &amp; Fin di Toko (Audio &amp; Hafalan)</title>
+  <meta name="description" content="Pemutar audio interaktif percakapan bahasa Jepang Kal & Fin di Toko (Versi Rupiah) untuk latihan mendengarkan dan menghafal." />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f0ede6;
+      --border: #e2ddd3;
+      --text: #1c1917;
+      --muted: #6b655d;
+      --primary: #1f4e79;
+      --primary-fg: #ffffff;
+      --fin: #b23a2c;
+      --fin-bg: #fcece9;
+      --kal: #1f4e79;
+      --kal-bg: #e8f0f7;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #111316;
+      --surface: #191d22;
+      --surface-soft: #22272e;
+      --border: #2e343d;
+      --text: #eceae4;
+      --muted: #9ca3af;
+      --primary: #5b9bd5;
+      --primary-fg: #0b1117;
+      --fin: #f08a7a;
+      --fin-bg: #361e1c;
+      --kal: #7eb4e8;
+      --kal-bg: #162638;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .hdr-inner {
+      padding: 12px 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    button, select, a.btn-link {
+      font: inherit;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    button:hover, a.btn-link:hover { opacity: 0.86; }
+    button.active, .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.toggled {
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .track-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .segmented button {
+      border: 0;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .play-btn {
+      min-width: 90px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .seek-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+      margin: 0;
+    }
+    .time-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    #statusText {
+      color: var(--text);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .options-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .opt-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .vis-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-left: auto;
+    }
+    .scene-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    main {
+      padding: 18px 0 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .legend-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-fin { background: var(--fin-bg); color: var(--fin); }
+    .badge-kal { background: var(--kal-bg); color: var(--kal); }
+    .scene-header {
+      margin-top: 8px;
+      padding: 6px 2px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .scene-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scene-time {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .line-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .line-card:hover { border-color: var(--muted); }
+    .line-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1.5px var(--primary);
+    }
+    .line-card.is-fin.active {
+      border-color: var(--fin);
+      box-shadow: 0 0 0 1.5px var(--fin);
+    }
+    .line-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .line-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-note { font-style: italic; }
+    .jp-text {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.55;
+      letter-spacing: 0.01em;
+    }
+    .rom-text {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .id-text {
+      font-size: 13px;
+      color: var(--text);
+      opacity: 0.88;
+      line-height: 1.45;
+    }
+    .blurred {
+      filter: blur(6px);
+      user-select: none;
+    }
+    .blurred:hover, .blurred.revealed { filter: none; }
+    .cheat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+    .cheat-card h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 18px;
+      font-size: 13px;
+    }
+    .cheat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cheat-row:last-child { border-bottom: 0; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+    .mobile-only { display: none; }
+    @media (max-width: 639px) {
+      .mobile-only { display: inline-flex; }
+      .options-panel.collapsed { display: none; }
+      .vis-group { margin-left: 0; }
+      h1 { font-size: 16px; }
+      .jp-text { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hdr-inner">
+      <div class="top-row">
+        <div>
+          <div class="eyebrow">買い物会話 · Latihan Audio &amp; Hafalan</div>
+          <h1>Skrip Kaiwa: Kal &amp; Fin di Toko</h1>
+        </div>
+        <div class="top-actions">
+          <button id="themeBtn" type="button" title="Ganti tema terang/gelap">Gelap</button>
+          <button id="toggleOptBtn" type="button" class="mobile-only">Opsi</button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Downloads -->
+      <div class="track-row">
+        <div class="segmented" role="tablist" aria-label="Pilih mode audio">
+          <button id="modeNormalBtn" type="button" class="active">Normal (5:28)</button>
+          <button id="modeHafalanBtn" type="button">Hafalan Pelan + Jeda (10:25)</button>
+        </div>
+        <div class="top-actions">
+          <a id="downloadBtn" class="btn-link" href="./audio/normal.mp3" download="Kaiwa-Kal-dan-Fin-Normal.mp3">Unduh MP3</a>
+        </div>
+      </div>
+
+      <!-- Audio Transport -->
+      <div class="transport">
+        <button id="prevBtn" type="button" title="Baris sebelumnya" aria-label="Baris sebelumnya">⏮</button>
+        <button id="playBtn" type="button" class="btn-primary play-btn">▶ Putar</button>
+        <button id="nextBtn" type="button" title="Baris berikutnya" aria-label="Baris berikutnya">⏭</button>
+        <div class="seek-wrap">
+          <input id="seekBar" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posisi audio" />
+          <div class="time-meta">
+            <span id="curTime">0:00</span>
+            <span id="statusText">Siap diputar</span>
+            <span id="totTime">5:28</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div id="optionsPanel" class="options-panel collapsed">
+        <label class="opt-group">
+          Kecepatan
+          <select id="speedSel">
+            <option value="0.65">0.65×</option>
+            <option value="0.75">0.75×</option>
+            <option value="0.85">0.85×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.15">1.15×</option>
+            <option value="1.3">1.3×</option>
+          </select>
+        </label>
+        <label class="opt-group">
+          Roleplay
+          <select id="muteRoleSel">
+            <option value="none" selected>Dengar semua</option>
+            <option value="Kal">Latihan Kal (bisu Kal)</option>
+            <option value="Fin">Latihan Fin (bisu Fin)</option>
+          </select>
+        </label>
+        <button id="loopBtn" type="button">Ulangi: Mati</button>
+        <button id="shadowBtn" type="button">Jeda Tirukan: Mati</button>
+
+        <div class="vis-group">
+          <button id="togJpBtn" type="button">JP: Tampil</button>
+          <button id="togRomBtn" type="button">Romaji: Tampil</button>
+          <button id="togIdBtn" type="button">Arti: Tampil</button>
+        </div>
+      </div>
+
+      <!-- Scene Tabs -->
+      <nav id="sceneTabs" class="scene-tabs" aria-label="Pilih adegan"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="legend-card">
+      <div class="legend-items">
+        <span class="legend-item"><span class="badge badge-fin">Fin</span> Pria (nada cerah) · Penjaga Toko</span>
+        <span class="legend-item"><span class="badge badge-kal">Kal</span> Pria (nada rendah) · Pembeli</span>
+      </div>
+      <span>Ketuk baris mana saja untuk langsung memutar</span>
+    </div>
+
+    <div id="dialogueList" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+    <section class="cheat-card">
+      <h2>Pengingat Pelafalan Rupiah (万 / man = 10.000)</h2>
+      <div class="cheat-grid">
+        <div class="cheat-row"><span>Rp25.000 · 二万五千ルピア</span><span class="mono">niman gosen rupia</span></div>
+        <div class="cheat-row"><span>Rp50.000 · 五万ルピア</span><span class="mono">goman rupia</span></div>
+        <div class="cheat-row"><span>Rp75.000 · 七万五千ルピア</span><span class="mono">nanaman gosen rupia</span></div>
+        <div class="cheat-row"><span>Rp150.000 · 十五万ルピア</span><span class="mono">juugoman rupia</span></div>
+        <div class="cheat-row"><span>Rp200.000 · 二十万ルピア</span><span class="mono">nijuuman rupia</span></div>
+      </div>
+    </section>
+
+    <footer>カルさん＆フィンさん、がんばってください！</footer>
+  </main>
+
+  <audio id="audio" preload="metadata" src="./audio/normal.mp3"></audio>
+
+  <script>
+    const META = {"scenes": [{"id": 1, "title": "Adegan 1: Masuk Toko & Sambutan Hangat Fin", "time": "0:00 – 0:25"}, {"id": 2, "title": "Adegan 2: Mencari Kado & Rekomendasi Ramah Fin", "time": "0:25 – 1:10"}, {"id": 3, "title": "Adegan 3: Membeli Tumbler untuk Diri Sendiri", "time": "1:10 – 1:55"}, {"id": 4, "title": "Adegan 4: Cokelat, Bungkus Kado & Kartu Ucapan Gratis", "time": "1:55 – 2:25"}, {"id": 5, "title": "Adegan 5: Pembayaran di Kasir & Penutup Hangat", "time": "2:25 – 3:15"}], "normal_duration": 327.55, "slow_duration": 625.15, "normal_timings": [{"index": 0, "scene": 1, "speaker": "Fin", "jp": "いらっしゃいませ！こんにちは。当店へようこそ！お足元にお気をつけくださいませ。", "romaji": "Irasshaimase! Konnichiwa. Touten e youkoso! Oashimoto ni oki o tsuke kudasaimase.", "id": "Selamat datang! Halo. Selamat datang di toko kami! Mohon hati-hati saat melangkah ya.", "action": "Senyum lebar & membungkuk sopan (ojigi)", "start": 1.12, "end": 9.568, "dur": 8.448}, {"index": 1, "scene": 1, "speaker": "Kal", "jp": "こんにちは。素敵なお店ですね。", "romaji": "Konnichiwa. Suteki na omise desu ne.", "id": "Halo. Tokonya bagus sekali ya.", "action": "", "start": 10.318, "end": 14.254, "dur": 3.936}, {"index": 2, "scene": 1, "speaker": "Fin", "jp": "お褒めいただき、大変うれしく存じます。私、スタッフのフィンでございます。", "romaji": "Ohome itadaki, taihen ureshiku zonjimasu. Watashi, sutaffu no Fin de gozaimasu.", "id": "Terima kasih banyak atas pujiannya, saya sangat senang sekali. Perkenalkan, saya Fin, staf di sini.", "action": "Meletakkan tangan di dada", "start": 15.004, "end": 22.348, "dur": 7.344}, {"index": 3, "scene": 1, "speaker": "Fin", "jp": "何かお探しのものがございましたら、何でもお気軽にお申し付けくださいませ。", "romaji": "Nanika osagashi no mono ga gozaimashitara, nandemo okigaru ni omoushitsuke kudasaimase.", "id": "Jika ada barang yang sedang dicari, jangan sungkan untuk memberi tahu saya kapan saja ya.", "action": "", "start": 23.098, "end": 29.074, "dur": 5.976}, {"index": 4, "scene": 1, "speaker": "Kal", "jp": "ありがとうございます。まず少し見てもいいですか。", "romaji": "Arigatou gozaimasu. Mazu sukoshi mite mo ii desu ka.", "id": "Terima kasih. Bolehkah saya melihat-lihat sebentar dulu?", "action": "", "start": 29.824, "end": 34.744, "dur": 4.92}, {"index": 5, "scene": 1, "speaker": "Fin", "jp": "もちろんでございます！どうぞ、ごゆっくりご覧くださいませ。", "romaji": "Mochiron de gozaimasu! Douzo, goyukkuri goran kudasaimase.", "id": "Tentu saja! Silakan melihat-lihat dengan nyaman dan santai ya.", "action": "Gestur mempersilakan dengan telapak terbuka", "start": 35.494, "end": 41.23, "dur": 5.736}, {"index": 6, "scene": 2, "speaker": "Kal", "jp": "フィンさん、すみません。ちょっと相談してもいいですか。", "romaji": "Fin-san, sumimasen. Chotto soudan shite mo ii desu ka.", "id": "Fin, permisi. Bolehkah saya minta saran sebentar?", "action": "", "start": 43.4, "end": 48.68, "dur": 5.28}, {"index": 7, "scene": 2, "speaker": "Fin", "jp": "はい、喜んでお伺いいたします！どうぞ、おっしゃってくださいませ。", "romaji": "Hai, yorokonde oukagai itashimasu! Douzo, osshatte kudasaimase.", "id": "Iya, dengan senang hati saya bantu! Silakan sampaikan saja ya.", "action": "", "start": 49.43, "end": 55.91, "dur": 6.48}, {"index": 8, "scene": 2, "speaker": "Kal", "jp": "実は、来週は友達の誕生日なんです。おすすめのプレゼントはありますか。", "romaji": "Jitsu wa, raishuu wa tomodachi no tanjoubi nan desu. Osusume no purezento wa arimasu ka.", "id": "Sebenarnya, minggu depan ulang tahun teman saya. Apakah ada rekomendasi hadiah?", "action": "", "start": 56.66, "end": 63.764, "dur": 7.104}, {"index": 9, "scene": 2, "speaker": "Fin", "jp": "お友達のお誕生日ですか！おめでとうございます。とてもお優しいですね。どのようなものがお好きでしょうか。", "romaji": "Otomodachi no otanjoubi desu ka! Omedetou gozaimasu. Totemo oyasashii desu ne. Dono you na mono ga osuki deshou ka.", "id": "Ulang tahun teman ya! Selamat untuk beliau. Anda perhatian sekali. Kira-kira barang seperti apa yang disukai?", "action": "Tersenyum antusias", "start": 64.514, "end": 74.258, "dur": 9.744}, {"index": 10, "scene": 2, "speaker": "Kal", "jp": "シンプルで、毎日使えるものが好きです。", "romaji": "Shinpuru de, mainichi tsukaeru mono ga suki desu.", "id": "Dia suka barang yang simpel dan bisa dipakai setiap hari.", "action": "", "start": 75.008, "end": 79.064, "dur": 4.056}, {"index": 11, "scene": 2, "speaker": "Fin", "jp": "それでしたら、こちらのトートバッグを心からおすすめいたします。一番の人気商品でございますよ。", "romaji": "Sore deshitara, kochira no tooto baggu o kokoro kara osusume itashimasu. Ichiban no ninki shouhin de gozaimasu yo.", "id": "Kalau begitu, saya sangat merekomendasikan tote bag ini. Ini produk paling favorit di toko kami, lho.", "action": "Menunjukkan tote bag dengan dua tangan", "start": 79.814, "end": 87.95, "dur": 8.136}, {"index": 12, "scene": 2, "speaker": "Kal", "jp": "わあ、かわいいですね！軽くて使いやすそうです。これはいくらですか。", "romaji": "Waa, kawaii desu ne! Karukute tsukaiyasusou desu. Kore wa ikura desu ka.", "id": "Wah, lucu sekali! Kelihatannya ringan dan enak dipakai. Ini harganya berapa?", "action": "Memegang & mencoba tote bag", "start": 88.7, "end": 95.948, "dur": 7.248}, {"index": 13, "scene": 2, "speaker": "Fin", "jp": "お気に召していただけて、大変うれしく存じます！税込みで五万ルピアでございます。", "romaji": "Oki ni meshite itadakete, taihen ureshiku zonjimasu! Zeikomi de goman rupia de gozaimasu.", "id": "Saya senang sekali Anda menyukainya! Harganya lima puluh ribu rupiah, sudah termasuk pajak.", "action": "", "start": 96.698, "end": 104.546, "dur": 7.848}, {"index": 14, "scene": 2, "speaker": "Kal", "jp": "いいですね。ちなみに、ほかの色もありますか。", "romaji": "Ii desu ne. Chinami ni, hoka no iro mo arimasu ka.", "id": "Bagus ya. Ngomong-ngomong, apakah ada warna lain juga?", "action": "", "start": 105.296, "end": 110.216, "dur": 4.92}, {"index": 15, "scene": 2, "speaker": "Fin", "jp": "はい、クリーム色と紺色もご用意しております。どうぞ、お手にとってお比べくださいませ。", "romaji": "Hai, kuriimu-iro to kon'iro mo go-youi shite orimasu. Douzo, ote ni totte okurabe kudasaimase.", "id": "Iya, kami juga menyediakan warna krem dan biru tua. Silakan dipegang dan dibandingkan ya.", "action": "Mengambilkan warna krem & biru tua", "start": 110.966, "end": 118.814, "dur": 7.848}, {"index": 16, "scene": 2, "speaker": "Kal", "jp": "友達は明るい色が好きだから、クリーム色にします！", "romaji": "Tomodachi wa akarui iro ga suki dakara, kuriimu-iro ni shimasu!", "id": "Karena teman saya suka warna cerah, saya pilih warna krem saja!", "action": "Tersenyum mantap", "start": 119.564, "end": 124.244, "dur": 4.68}, {"index": 17, "scene": 3, "speaker": "Fin", "jp": "素晴らしいお選び方ですね！こちらでお預かりいたしますので、お荷物はお任せくださいませ。", "romaji": "Subarashii oerabikata desu ne! Kochira de oazukari itashimasu node, onimotsu wa omakase kudasaimase.", "id": "Pilihan yang luar biasa! Biar saya bawakan ke kasir ya, jadi Anda tidak perlu repot membawa barang.", "action": "", "start": 126.414, "end": 134.046, "dur": 7.632}, {"index": 18, "scene": 3, "speaker": "Kal", "jp": "わあ、親切ですね！あと、自分用にタンブラーも探しています。どこにありますか。", "romaji": "Waa, shinsetsu desu ne! Ato, jibun-you ni tanburaa mo sagashite imasu. Doko ni arimasu ka.", "id": "Wah, ramah sekali! Lalu, saya juga mencari tumbler untuk sendiri. Ada di sebelah mana ya?", "action": "", "start": 134.796, "end": 143.556, "dur": 8.76}, {"index": 19, "scene": 3, "speaker": "Fin", "jp": "タンブラーはあちらの棚にございます。喜んでご案内いたしますね。こちらへどうぞ！", "romaji": "Tanburaa wa achira no tana ni gozaimasu. Yorokonde go-annai itashimasu ne. Kochira e douzo!", "id": "Tumbler ada di rak sebelah sana. Dengan senang hati saya antar ya. Silakan lewat sini!", "action": "Mengarahkan dengan telapak tangan terbuka", "start": 144.306, "end": 152.106, "dur": 7.8}, {"index": 20, "scene": 3, "speaker": "Kal", "jp": "ありがとうございます。この青いタンブラーはいくらですか。", "romaji": "Arigatou gozaimasu. Kono aoi tanburaa wa ikura desu ka.", "id": "Terima kasih. Tumbler biru ini harganya berapa?", "action": "Mengambil tumbler biru", "start": 152.856, "end": 158.064, "dur": 5.208}, {"index": 21, "scene": 3, "speaker": "Fin", "jp": "そちらは七万五千ルピアでございます。保温も保冷もできますので、一年中とても便利にお使いいただけます。", "romaji": "Sochira wa nanaman gosen rupia de gozaimasu. Hoon mo horei mo dekimasu node, ichinenjuu totemo benri ni otsukai itadakemasu.", "id": "Yang itu tujuh puluh lima ribu rupiah. Bisa menahan panas maupun dingin, jadi praktis dipakai sepanjang tahun.", "action": "", "start": 158.814, "end": 168.366, "dur": 9.552}, {"index": 22, "scene": 3, "speaker": "Kal", "jp": "いいですね。黒もありますか。", "romaji": "Ii desu ne. Kuro mo arimasu ka.", "id": "Bagus ya. Apakah ada warna hitam juga?", "action": "", "start": 169.116, "end": 172.74, "dur": 3.624}, {"index": 23, "scene": 3, "speaker": "Fin", "jp": "はい、少々お待ちくださいませ！こちらでございます。とても上品なお色ですよ。", "romaji": "Hai, shoushou omachi kudasaimase! Kochira de gozaimasu. Totemo jouhin na oiro desu yo.", "id": "Iya, mohon tunggu sebentar! Ini dia barangnya. Warnanya sangat elegan, lho.", "action": "Mengambilkan tumbler hitam", "start": 173.49, "end": 181.41, "dur": 7.92}, {"index": 24, "scene": 3, "speaker": "Kal", "jp": "本当だ、黒はかっこいいですね。じゃあ、黒にします！", "romaji": "Hontou da, kuro wa kakkoii desu ne. Jaa, kuro ni shimasu!", "id": "Benar juga, yang hitam keren ya. Kalau begitu, saya pilih yang hitam!", "action": "Membandingkan hitam & biru", "start": 182.16, "end": 188.064, "dur": 5.904}, {"index": 25, "scene": 3, "speaker": "Fin", "jp": "かしこまりました！お似合いになりそうですね。レジへご案内いたします。", "romaji": "Kashikomarimashita! Oniai ni narisou desu ne. Reji e go-annai itashimasu.", "id": "Baik, dimengerti! Pasti sangat cocok untuk Anda. Mari saya antar ke kasir.", "action": "", "start": 188.814, "end": 195.606, "dur": 6.792}, {"index": 26, "scene": 4, "speaker": "Kal", "jp": "あ、おいしそうなチョコレートですね。これも一つください。", "romaji": "A, oishisou na chokoreeto desu ne. Kore mo hitotsu kudasai.", "id": "Ah, cokelatnya kelihatan enak ya. Tolong ini satu juga.", "action": "", "start": 197.776, "end": 203.176, "dur": 5.4}, {"index": 27, "scene": 4, "speaker": "Fin", "jp": "かしこまりました！こちらは二万五千ルピアでございます。ほかにご入り用のものはございませんか。", "romaji": "Kashikomarimashita! Kochira wa niman gosen rupia de gozaimasu. Hoka ni go-iriyou no mono wa gozaimasen ka.", "id": "Baik, siap! Yang ini harganya dua puluh lima ribu rupiah. Apakah ada barang lain yang Anda perlukan?", "action": "", "start": 203.926, "end": 212.638, "dur": 8.712}, {"index": 28, "scene": 4, "speaker": "Kal", "jp": "以上で大丈夫です。トートバッグはプレゼント用にラッピングできますか。", "romaji": "Ijou de daijoubu desu. Tooto baggu wa purezento-you ni rappingu dekimasu ka.", "id": "Itu saja cukup. Apakah tote bag-nya bisa dibungkus untuk kado?", "action": "", "start": 213.388, "end": 219.724, "dur": 6.336}, {"index": 29, "scene": 4, "speaker": "Fin", "jp": "もちろんでございます！ラッピングもメッセージカードも無料でお付けいたします。恐れ入りますが、お名前をお伺いしてもよろしいでしょうか。", "romaji": "Mochiron de gozaimasu! Rappingu mo messeeji kaado mo muryou de otsuke itashimasu. Osoreirimasu ga, onamae o oukagai shite mo yoroshii deshou ka.", "id": "Tentu saja! Bungkus kado dan kartu ucapannya kami berikan gratis. Maaf mengganggu, bolehkah saya tahu nama Anda?", "action": "Menunjukkan kartu ucapan kecil", "start": 220.474, "end": 231.394, "dur": 10.92}, {"index": 30, "scene": 4, "speaker": "Kal", "jp": "カルです。メッセージカードも無料なんですか！ありがとうございます。", "romaji": "Karu desu. Messeeji kaado mo muryou nan desu ka! Arigatou gozaimasu.", "id": "Saya Kal. Kartu ucapannya juga gratis ya! Terima kasih banyak.", "action": "", "start": 232.144, "end": 238.96, "dur": 6.816}, {"index": 31, "scene": 5, "speaker": "Fin", "jp": "カル様、大変お待たせいたしました！心を込めてお包みいたしました。合計で十五万ルピアでございます。", "romaji": "Karu-sama, taihen omatase itashimashita! Kokoro o komete otsutsumi itashimashita. Goukei de juugoman rupia de gozaimasu.", "id": "Kal, terima kasih banyak sudah menunggu! Sudah saya bungkus dengan sepenuh hati. Totalnya seratus lima puluh ribu rupiah.", "action": "", "start": 241.13, "end": 251.21, "dur": 10.08}, {"index": 32, "scene": 5, "speaker": "Fin", "jp": "恐れ入りますが、袋はお使いになりますか。", "romaji": "Osoreirimasu ga, fukuro wa otsukai ni narimasu ka.", "id": "Mohon maaf, apakah Anda memerlukan kantong belanja?", "action": "", "start": 251.96, "end": 255.824, "dur": 3.864}, {"index": 33, "scene": 5, "speaker": "Kal", "jp": "いえ、大丈夫です。エコバッグを持っています。", "romaji": "Ie, daijoubu desu. Ekobaggu o motte imasu.", "id": "Tidak, tidak apa-apa. Saya membawa tas belanja sendiri.", "action": "Mengangkat tas belanja sendiri", "start": 256.574, "end": 261.734, "dur": 5.16}, {"index": 34, "scene": 5, "speaker": "Fin", "jp": "エコバッグをご持参いただき、誠にありがとうございます！よろしければ、こちらにお入れいたしましょうか。", "romaji": "Ekobaggu o gojisan itadaki, makoto ni arigatou gozaimasu! Yoroshikereba, kochira ni oire itashimashou ka.", "id": "Terima kasih banyak sudah membawa tas belanja sendiri! Kalau berkenan, boleh saya bantu masukkan ke sini?", "action": "Mengangguk kagum", "start": 262.484, "end": 271.004, "dur": 8.52}, {"index": 35, "scene": 5, "speaker": "Kal", "jp": "わあ、お願いします！", "romaji": "Waa, onegai shimasu!", "id": "Wah, boleh, terima kasih banyak!", "action": "", "start": 271.754, "end": 274.442, "dur": 2.688}, {"index": 36, "scene": 5, "speaker": "Fin", "jp": "お支払いはいかがなさいますか。ポイントカードはお持ちでしょうか。", "romaji": "Oshiharai wa ikaga nasaimasu ka. Pointo kaado wa omochi deshou ka.", "id": "Untuk pembayarannya ingin menggunakan apa? Apakah Anda memiliki kartu poin?", "action": "", "start": 275.192, "end": 280.856, "dur": 5.664}, {"index": 37, "scene": 5, "speaker": "Kal", "jp": "カードは持っていません。現金でお願いします。", "romaji": "Kaado wa motte imasen. Genkin de onegai shimasu.", "id": "Saya tidak punya kartu poin. Bayar tunai saja ya.", "action": "Menyerahkan Rp200.000 dengan dua tangan", "start": 281.606, "end": 286.406, "dur": 4.8}, {"index": 38, "scene": 5, "speaker": "Fin", "jp": "かしこまりました。二十万ルピアお預かりいたします。", "romaji": "Kashikomarimashita. Nijuuman rupia oazukari itashimasu.", "id": "Baik, dimengerti. Saya terima uang dua ratus ribu rupiah.", "action": "Menerima uang dengan dua tangan", "start": 287.156, "end": 292.604, "dur": 5.448}, {"index": 39, "scene": 5, "speaker": "Fin", "jp": "五万ルピアのお返しと、レシートでございます。ご確認くださいませ。", "romaji": "Goman rupia no okaeshi to, reshiito de gozaimasu. Gokakunin kudasaimase.", "id": "Ini uang kembalian lima puluh ribu rupiah beserta struknya. Silakan diperiksa ya.", "action": "Menyerahkan kembalian, struk & tas", "start": 293.354, "end": 299.81, "dur": 6.456}, {"index": 40, "scene": 5, "speaker": "Kal", "jp": "はい、合っています。本当に親切にしてくれて、ありがとうございました！", "romaji": "Hai, atte imasu. Hontou ni shinsetsu ni shite kurete, arigatou gozaimashita!", "id": "Iya, sudah pas. Terima kasih banyak sudah melayani dengan sangat ramah!", "action": "Menerima tas sambil tersenyum puas", "start": 300.56, "end": 307.616, "dur": 7.056}, {"index": 41, "scene": 5, "speaker": "Fin", "jp": "お友達のお誕生日、素敵な一日になりますように！本日は誠にありがとうございました。またのお越しを心よりお待ちしております。", "romaji": "Otomodachi no otanjoubi, suteki na ichinichi ni narimasu you ni! Honjitsu wa makoto ni arigatou gozaimashita. Mata no okoshi o kokoro yori omachi shite orimasu.", "id": "Semoga ulang tahun teman Anda menjadi hari yang indah! Terima kasih banyak atas kunjungan hari ini. Kami nantikan kedatangan Anda kembali!", "action": "Membungkuk dalam & sopan (ojigi)", "start": 308.366, "end": 319.622, "dur": 11.256}, {"index": 42, "scene": 5, "speaker": "Kal", "jp": "はい、ありがとうございます。また来ますね。失礼します！", "romaji": "Hai, arigatou gozaimasu. Mata kimasu ne. Shitsurei shimasu!", "id": "Iya, terima kasih banyak. Saya pasti datang lagi ya. Permisi!", "action": "Membungkuk & berjalan keluar", "start": 320.372, "end": 327.14, "dur": 6.768}], "slow_timings": [{"index": 0, "scene": 1, "speaker": "Fin", "jp": "いらっしゃいませ！こんにちは。当店へようこそ！お足元にお気をつけくださいませ。", "romaji": "Irasshaimase! Konnichiwa. Touten e youkoso! Oashimoto ni oki o tsuke kudasaimase.", "id": "Selamat datang! Halo. Selamat datang di toko kami! Mohon hati-hati saat melangkah ya.", "action": "Senyum lebar & membungkuk sopan (ojigi)", "start": 1.12, "end": 11.368, "dur": 10.248}, {"index": 1, "scene": 1, "speaker": "Kal", "jp": "こんにちは。素敵なお店ですね。", "romaji": "Konnichiwa. Suteki na omise desu ne.", "id": "Halo. Tokonya bagus sekali ya.", "action": "", "start": 17.868, "end": 22.668, "dur": 4.8}, {"index": 2, "scene": 1, "speaker": "Fin", "jp": "お褒めいただき、大変うれしく存じます。私、スタッフのフィンでございます。", "romaji": "Ohome itadaki, taihen ureshiku zonjimasu. Watashi, sutaffu no Fin de gozaimasu.", "id": "Terima kasih banyak atas pujiannya, saya sangat senang sekali. Perkenalkan, saya Fin, staf di sini.", "action": "Meletakkan tangan di dada", "start": 27.228, "end": 36.108, "dur": 8.88}, {"index": 3, "scene": 1, "speaker": "Fin", "jp": "何かお探しのものがございましたら、何でもお気軽にお申し付けくださいませ。", "romaji": "Nanika osagashi no mono ga gozaimashitara, nandemo okigaru ni omoushitsuke kudasaimase.", "id": "Jika ada barang yang sedang dicari, jangan sungkan untuk memberi tahu saya kapan saja ya.", "action": "", "start": 42.608, "end": 49.856, "dur": 7.248}, {"index": 4, "scene": 1, "speaker": "Kal", "jp": "ありがとうございます。まず少し見てもいいですか。", "romaji": "Arigatou gozaimasu. Mazu sukoshi mite mo ii desu ka.", "id": "Terima kasih. Bolehkah saya melihat-lihat sebentar dulu?", "action": "", "start": 56.356, "end": 62.356, "dur": 6.0}, {"index": 5, "scene": 1, "speaker": "Fin", "jp": "もちろんでございます！どうぞ、ごゆっくりご覧くださいませ。", "romaji": "Mochiron de gozaimasu! Douzo, goyukkuri goran kudasaimase.", "id": "Tentu saja! Silakan melihat-lihat dengan nyaman dan santai ya.", "action": "Gestur mempersilakan dengan telapak terbuka", "start": 68.056, "end": 74.992, "dur": 6.936}, {"index": 6, "scene": 2, "speaker": "Kal", "jp": "フィンさん、すみません。ちょっと相談してもいいですか。", "romaji": "Fin-san, sumimasen. Chotto soudan shite mo ii desu ka.", "id": "Fin, permisi. Bolehkah saya minta saran sebentar?", "action": "", "start": 84.062, "end": 90.494, "dur": 6.432}, {"index": 7, "scene": 2, "speaker": "Fin", "jp": "はい、喜んでお伺いいたします！どうぞ、おっしゃってくださいませ。", "romaji": "Hai, yorokonde oukagai itashimasu! Douzo, osshatte kudasaimase.", "id": "Iya, dengan senang hati saya bantu! Silakan sampaikan saja ya.", "action": "", "start": 96.604, "end": 104.452, "dur": 7.848}, {"index": 8, "scene": 2, "speaker": "Kal", "jp": "実は、来週は友達の誕生日なんです。おすすめのプレゼントはありますか。", "romaji": "Jitsu wa, raishuu wa tomodachi no tanjoubi nan desu. Osusume no purezento wa arimasu ka.", "id": "Sebenarnya, minggu depan ulang tahun teman saya. Apakah ada rekomendasi hadiah?", "action": "", "start": 110.952, "end": 119.616, "dur": 8.664}, {"index": 9, "scene": 2, "speaker": "Fin", "jp": "お友達のお誕生日ですか！おめでとうございます。とてもお優しいですね。どのようなものがお好きでしょうか。", "romaji": "Otomodachi no otanjoubi desu ka! Omedetou gozaimasu. Totemo oyasashii desu ne. Dono you na mono ga osuki deshou ka.", "id": "Ulang tahun teman ya! Selamat untuk beliau. Anda perhatian sekali. Kira-kira barang seperti apa yang disukai?", "action": "Tersenyum antusias", "start": 126.116, "end": 137.924, "dur": 11.808}, {"index": 10, "scene": 2, "speaker": "Kal", "jp": "シンプルで、毎日使えるものが好きです。", "romaji": "Shinpuru de, mainichi tsukaeru mono ga suki desu.", "id": "Dia suka barang yang simpel dan bisa dipakai setiap hari.", "action": "", "start": 144.424, "end": 149.368, "dur": 4.944}, {"index": 11, "scene": 2, "speaker": "Fin", "jp": "それでしたら、こちらのトートバッグを心からおすすめいたします。一番の人気商品でございますよ。", "romaji": "Sore deshitara, kochira no tooto baggu o kokoro kara osusume itashimasu. Ichiban no ninki shouhin de gozaimasu yo.", "id": "Kalau begitu, saya sangat merekomendasikan tote bag ini. Ini produk paling favorit di toko kami, lho.", "action": "Menunjukkan tote bag dengan dua tangan", "start": 154.065, "end": 163.929, "dur": 9.864}, {"index": 12, "scene": 2, "speaker": "Kal", "jp": "わあ、かわいいですね！軽くて使いやすそうです。これはいくらですか。", "romaji": "Waa, kawaii desu ne! Karukute tsukaiyasusou desu. Kore wa ikura desu ka.", "id": "Wah, lucu sekali! Kelihatannya ringan dan enak dipakai. Ini harganya berapa?", "action": "Memegang & mencoba tote bag", "start": 170.429, "end": 179.261, "dur": 8.832}, {"index": 13, "scene": 2, "speaker": "Fin", "jp": "お気に召していただけて、大変うれしく存じます！税込みで五万ルピアでございます。", "romaji": "Oki ni meshite itadakete, taihen ureshiku zonjimasu! Zeikomi de goman rupia de gozaimasu.", "id": "Saya senang sekali Anda menyukainya! Harganya lima puluh ribu rupiah, sudah termasuk pajak.", "action": "", "start": 185.761, "end": 195.265, "dur": 9.504}, {"index": 14, "scene": 2, "speaker": "Kal", "jp": "いいですね。ちなみに、ほかの色もありますか。", "romaji": "Ii desu ne. Chinami ni, hoka no iro mo arimasu ka.", "id": "Bagus ya. Ngomong-ngomong, apakah ada warna lain juga?", "action": "", "start": 201.765, "end": 207.765, "dur": 6.0}, {"index": 15, "scene": 2, "speaker": "Fin", "jp": "はい、クリーム色と紺色もご用意しております。どうぞ、お手にとってお比べくださいませ。", "romaji": "Hai, kuriimu-iro to kon'iro mo go-youi shite orimasu. Douzo, ote ni totte okurabe kudasaimase.", "id": "Iya, kami juga menyediakan warna krem dan biru tua. Silakan dipegang dan dibandingkan ya.", "action": "Mengambilkan warna krem & biru tua", "start": 213.465, "end": 222.993, "dur": 9.528}, {"index": 16, "scene": 2, "speaker": "Kal", "jp": "友達は明るい色が好きだから、クリーム色にします！", "romaji": "Tomodachi wa akarui iro ga suki dakara, kuriimu-iro ni shimasu!", "id": "Karena teman saya suka warna cerah, saya pilih warna krem saja!", "action": "Tersenyum mantap", "start": 229.493, "end": 235.181, "dur": 5.688}, {"index": 17, "scene": 3, "speaker": "Fin", "jp": "素晴らしいお選び方ですね！こちらでお預かりいたしますので、お荷物はお任せくださいませ。", "romaji": "Subarashii oerabikata desu ne! Kochira de oazukari itashimasu node, onimotsu wa omakase kudasaimase.", "id": "Pilihan yang luar biasa! Biar saya bawakan ke kasir ya, jadi Anda tidak perlu repot membawa barang.", "action": "", "start": 243.155, "end": 252.395, "dur": 9.24}, {"index": 18, "scene": 3, "speaker": "Kal", "jp": "わあ、親切ですね！あと、自分用にタンブラーも探しています。どこにありますか。", "romaji": "Waa, shinsetsu desu ne! Ato, jibun-you ni tanburaa mo sagashite imasu. Doko ni arimasu ka.", "id": "Wah, ramah sekali! Lalu, saya juga mencari tumbler untuk sendiri. Ada di sebelah mana ya?", "action": "", "start": 258.895, "end": 269.599, "dur": 10.704}, {"index": 19, "scene": 3, "speaker": "Fin", "jp": "タンブラーはあちらの棚にございます。喜んでご案内いたしますね。こちらへどうぞ！", "romaji": "Tanburaa wa achira no tana ni gozaimasu. Yorokonde go-annai itashimasu ne. Kochira e douzo!", "id": "Tumbler ada di rak sebelah sana. Dengan senang hati saya antar ya. Silakan lewat sini!", "action": "Mengarahkan dengan telapak tangan terbuka", "start": 276.099, "end": 285.555, "dur": 9.456}, {"index": 20, "scene": 3, "speaker": "Kal", "jp": "ありがとうございます。この青いタンブラーはいくらですか。", "romaji": "Arigatou gozaimasu. Kono aoi tanburaa wa ikura desu ka.", "id": "Terima kasih. Tumbler biru ini harganya berapa?", "action": "Mengambil tumbler biru", "start": 292.055, "end": 298.415, "dur": 6.36}, {"index": 21, "scene": 3, "speaker": "Fin", "jp": "そちらは七万五千ルピアでございます。保温も保冷もできますので、一年中とても便利にお使いいただけます。", "romaji": "Sochira wa nanaman gosen rupia de gozaimasu. Hoon mo horei mo dekimasu node, ichinenjuu totemo benri ni otsukai itadakemasu.", "id": "Yang itu tujuh puluh lima ribu rupiah. Bisa menahan panas maupun dingin, jadi praktis dipakai sepanjang tahun.", "action": "", "start": 304.457, "end": 316.025, "dur": 11.568}, {"index": 22, "scene": 3, "speaker": "Kal", "jp": "いいですね。黒もありますか。", "romaji": "Ii desu ne. Kuro mo arimasu ka.", "id": "Bagus ya. Apakah ada warna hitam juga?", "action": "", "start": 322.525, "end": 326.941, "dur": 4.416}, {"index": 23, "scene": 3, "speaker": "Fin", "jp": "はい、少々お待ちくださいませ！こちらでございます。とても上品なお色ですよ。", "romaji": "Hai, shoushou omachi kudasaimase! Kochira de gozaimasu. Totemo jouhin na oiro desu yo.", "id": "Iya, mohon tunggu sebentar! Ini dia barangnya. Warnanya sangat elegan, lho.", "action": "Mengambilkan tumbler hitam", "start": 331.136, "end": 340.736, "dur": 9.6}, {"index": 24, "scene": 3, "speaker": "Kal", "jp": "本当だ、黒はかっこいいですね。じゃあ、黒にします！", "romaji": "Hontou da, kuro wa kakkoii desu ne. Jaa, kuro ni shimasu!", "id": "Benar juga, yang hitam keren ya. Kalau begitu, saya pilih yang hitam!", "action": "Membandingkan hitam & biru", "start": 347.236, "end": 354.436, "dur": 7.2}, {"index": 25, "scene": 3, "speaker": "Fin", "jp": "かしこまりました！お似合いになりそうですね。レジへご案内いたします。", "romaji": "Kashikomarimashita! Oniai ni narisou desu ne. Reji e go-annai itashimasu.", "id": "Baik, dimengerti! Pasti sangat cocok untuk Anda. Mari saya antar ke kasir.", "action": "", "start": 360.936, "end": 369.168, "dur": 8.232}, {"index": 26, "scene": 4, "speaker": "Kal", "jp": "あ、おいしそうなチョコレートですね。これも一つください。", "romaji": "A, oishisou na chokoreeto desu ne. Kore mo hitotsu kudasai.", "id": "Ah, cokelatnya kelihatan enak ya. Tolong ini satu juga.", "action": "", "start": 378.238, "end": 384.814, "dur": 6.576}, {"index": 27, "scene": 4, "speaker": "Fin", "jp": "かしこまりました！こちらは二万五千ルピアでございます。ほかにご入り用のものはございませんか。", "romaji": "Kashikomarimashita! Kochira wa niman gosen rupia de gozaimasu. Hoka ni go-iriyou no mono wa gozaimasen ka.", "id": "Baik, siap! Yang ini harganya dua puluh lima ribu rupiah. Apakah ada barang lain yang Anda perlukan?", "action": "", "start": 391.061, "end": 401.621, "dur": 10.56}, {"index": 28, "scene": 4, "speaker": "Kal", "jp": "以上で大丈夫です。トートバッグはプレゼント用にラッピングできますか。", "romaji": "Ijou de daijoubu desu. Tooto baggu wa purezento-you ni rappingu dekimasu ka.", "id": "Itu saja cukup. Apakah tote bag-nya bisa dibungkus untuk kado?", "action": "", "start": 408.121, "end": 415.849, "dur": 7.728}, {"index": 29, "scene": 4, "speaker": "Fin", "jp": "もちろんでございます！ラッピングもメッセージカードも無料でお付けいたします。恐れ入りますが、お名前をお伺いしてもよろしいでしょうか。", "romaji": "Mochiron de gozaimasu! Rappingu mo messeeji kaado mo muryou de otsuke itashimasu. Osoreirimasu ga, onamae o oukagai shite mo yoroshii deshou ka.", "id": "Tentu saja! Bungkus kado dan kartu ucapannya kami berikan gratis. Maaf mengganggu, bolehkah saya tahu nama Anda?", "action": "Menunjukkan kartu ucapan kecil", "start": 422.349, "end": 435.597, "dur": 13.248}, {"index": 30, "scene": 4, "speaker": "Kal", "jp": "カルです。メッセージカードも無料なんですか！ありがとうございます。", "romaji": "Karu desu. Messeeji kaado mo muryou nan desu ka! Arigatou gozaimasu.", "id": "Saya Kal. Kartu ucapannya juga gratis ya! Terima kasih banyak.", "action": "", "start": 442.097, "end": 450.401, "dur": 8.304}, {"index": 31, "scene": 5, "speaker": "Fin", "jp": "カル様、大変お待たせいたしました！心を込めてお包みいたしました。合計で十五万ルピアでございます。", "romaji": "Karu-sama, taihen omatase itashimashita! Kokoro o komete otsutsumi itashimashita. Goukei de juugoman rupia de gozaimasu.", "id": "Kal, terima kasih banyak sudah menunggu! Sudah saya bungkus dengan sepenuh hati. Totalnya seratus lima puluh ribu rupiah.", "action": "", "start": 459.471, "end": 471.687, "dur": 12.216}, {"index": 32, "scene": 5, "speaker": "Fin", "jp": "恐れ入りますが、袋はお使いになりますか。", "romaji": "Osoreirimasu ga, fukuro wa otsukai ni narimasu ka.", "id": "Mohon maaf, apakah Anda memerlukan kantong belanja?", "action": "", "start": 478.187, "end": 482.867, "dur": 4.68}, {"index": 33, "scene": 5, "speaker": "Kal", "jp": "いえ、大丈夫です。エコバッグを持っています。", "romaji": "Ie, daijoubu desu. Ekobaggu o motte imasu.", "id": "Tidak, tidak apa-apa. Saya membawa tas belanja sendiri.", "action": "Mengangkat tas belanja sendiri", "start": 487.313, "end": 493.601, "dur": 6.288}, {"index": 34, "scene": 5, "speaker": "Fin", "jp": "エコバッグをご持参いただき、誠にありがとうございます！よろしければ、こちらにお入れいたしましょうか。", "romaji": "Ekobaggu o gojisan itadaki, makoto ni arigatou gozaimasu! Yoroshikereba, kochira ni oire itashimashou ka.", "id": "Terima kasih banyak sudah membawa tas belanja sendiri! Kalau berkenan, boleh saya bantu masukkan ke sini?", "action": "Mengangguk kagum", "start": 499.575, "end": 509.895, "dur": 10.32}, {"index": 35, "scene": 5, "speaker": "Kal", "jp": "わあ、お願いします！", "romaji": "Waa, onegai shimasu!", "id": "Wah, boleh, terima kasih banyak!", "action": "", "start": 516.395, "end": 519.659, "dur": 3.264}, {"index": 36, "scene": 5, "speaker": "Fin", "jp": "お支払いはいかがなさいますか。ポイントカードはお持ちでしょうか。", "romaji": "Oshiharai wa ikaga nasaimasu ka. Pointo kaado wa omochi deshou ka.", "id": "Untuk pembayarannya ingin menggunakan apa? Apakah Anda memiliki kartu poin?", "action": "", "start": 522.76, "end": 529.624, "dur": 6.864}, {"index": 37, "scene": 5, "speaker": "Kal", "jp": "カードは持っていません。現金でお願いします。", "romaji": "Kaado wa motte imasen. Genkin de onegai shimasu.", "id": "Saya tidak punya kartu poin. Bayar tunai saja ya.", "action": "Menyerahkan Rp200.000 dengan dua tangan", "start": 536.124, "end": 541.98, "dur": 5.856}, {"index": 38, "scene": 5, "speaker": "Fin", "jp": "かしこまりました。二十万ルピアお預かりいたします。", "romaji": "Kashikomarimashita. Nijuuman rupia oazukari itashimasu.", "id": "Baik, dimengerti. Saya terima uang dua ratus ribu rupiah.", "action": "Menerima uang dengan dua tangan", "start": 547.543, "end": 554.143, "dur": 6.6}, {"index": 39, "scene": 5, "speaker": "Fin", "jp": "五万ルピアのお返しと、レシートでございます。ご確認くださいませ。", "romaji": "Goman rupia no okaeshi to, reshiito de gozaimasu. Gokakunin kudasaimase.", "id": "Ini uang kembalian lima puluh ribu rupiah beserta struknya. Silakan diperiksa ya.", "action": "Menyerahkan kembalian, struk & tas", "start": 560.413, "end": 568.237, "dur": 7.824}, {"index": 40, "scene": 5, "speaker": "Kal", "jp": "はい、合っています。本当に親切にしてくれて、ありがとうございました！", "romaji": "Hai, atte imasu. Hontou ni shinsetsu ni shite kurete, arigatou gozaimashita!", "id": "Iya, sudah pas. Terima kasih banyak sudah melayani dengan sangat ramah!", "action": "Menerima tas sambil tersenyum puas", "start": 574.737, "end": 583.353, "dur": 8.616}, {"index": 41, "scene": 5, "speaker": "Fin", "jp": "お友達のお誕生日、素敵な一日になりますように！本日は誠にありがとうございました。またのお越しを心よりお待ちしております。", "romaji": "Otomodachi no otanjoubi, suteki na ichinichi ni narimasu you ni! Honjitsu wa makoto ni arigatou gozaimashita. Mata no okoshi o kokoro yori omachi shite orimasu.", "id": "Semoga ulang tahun teman Anda menjadi hari yang indah! Terima kasih banyak atas kunjungan hari ini. Kami nantikan kedatangan Anda kembali!", "action": "Membungkuk dalam & sopan (ojigi)", "start": 589.853, "end": 603.509, "dur": 13.656}, {"index": 42, "scene": 5, "speaker": "Kal", "jp": "はい、ありがとうございます。また来ますね。失礼します！", "romaji": "Hai, arigatou gozaimasu. Mata kimasu ne. Shitsurei shimasu!", "id": "Iya, terima kasih banyak. Saya pasti datang lagi ya. Permisi!", "action": "Membungkuk & berjalan keluar", "start": 610.009, "end": 618.241, "dur": 8.232}]};
+
+    const audio = document.getElementById("audio");
+    const scenes = META.scenes;
+
+    const state = {
+      trackMode: "normal", // normal | hafalan
+      selectedScene: 0,
+      activeIndex: -1,
+      loopMode: "off", // off | line | scene
+      shadowPause: false,
+      shadowTimer: null,
+      inShadow: false,
+      lastFinishedLine: -1,
+      muteRole: "none",
+      showJp: true,
+      showRom: true,
+      showId: true,
+    };
+
+    const getLines = () => state.trackMode === "normal" ? META.normal_timings : META.slow_timings;
+    const getDuration = () => state.trackMode === "normal" ? META.normal_duration : META.slow_duration;
+
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const seekBar = document.getElementById("seekBar");
+    const curTime = document.getElementById("curTime");
+    const totTime = document.getElementById("totTime");
+    const statusText = document.getElementById("statusText");
+    const speedSel = document.getElementById("speedSel");
+    const muteRoleSel = document.getElementById("muteRoleSel");
+    const loopBtn = document.getElementById("loopBtn");
+    const shadowBtn = document.getElementById("shadowBtn");
+    const togJpBtn = document.getElementById("togJpBtn");
+    const togRomBtn = document.getElementById("togRomBtn");
+    const togIdBtn = document.getElementById("togIdBtn");
+    const sceneTabs = document.getElementById("sceneTabs");
+    const dialogueList = document.getElementById("dialogueList");
+    const optionsPanel = document.getElementById("optionsPanel");
+    const toggleOptBtn = document.getElementById("toggleOptBtn");
+    const modeNormalBtn = document.getElementById("modeNormalBtn");
+    const modeHafalanBtn = document.getElementById("modeHafalanBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const themeBtn = document.getElementById("themeBtn");
+
+    // Theme init
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const savedTheme = localStorage.getItem("kaiwa_theme") || (prefersDark ? "dark" : "light");
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.textContent = t === "dark" ? "Terang" : "Gelap";
+      localStorage.setItem("kaiwa_theme", t);
+    }
+    applyTheme(savedTheme);
+    themeBtn.addEventListener("click", () => {
+      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    toggleOptBtn.addEventListener("click", () => {
+      optionsPanel.classList.toggle("collapsed");
+    });
+
+    function fmt(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function cancelShadow() {
+      if (state.shadowTimer) {
+        clearTimeout(state.shadowTimer);
+        state.shadowTimer = null;
+      }
+      state.inShadow = false;
+    }
+
+    function switchTrack(mode) {
+      if (state.trackMode === mode) return;
+      cancelShadow();
+      const wasPlaying = !audio.paused;
+      const prevIdx = state.activeIndex;
+      state.trackMode = mode;
+      state.lastFinishedLine = -1;
+
+      modeNormalBtn.classList.toggle("active", mode === "normal");
+      modeHafalanBtn.classList.toggle("active", mode === "hafalan");
+
+      if (mode === "normal") {
+        audio.src = "./audio/normal.mp3";
+        downloadBtn.href = "./audio/normal.mp3";
+        downloadBtn.setAttribute("download", "Kaiwa-Kal-dan-Fin-Normal.mp3");
+        shadowBtn.disabled = false;
+        shadowBtn.style.opacity = "1";
+      } else {
+        audio.src = "./audio/hafalan.mp3";
+        downloadBtn.href = "./audio/hafalan.mp3";
+        downloadBtn.setAttribute("download", "Kaiwa-Kal-dan-Fin-Hafalan.mp3");
+        state.shadowPause = false;
+        shadowBtn.textContent = "Jeda Tirukan: Bawaan";
+        shadowBtn.classList.remove("toggled");
+        shadowBtn.disabled = true;
+        shadowBtn.style.opacity = "0.6";
+      }
+
+      audio.playbackRate = Number(speedSel.value);
+      totTime.textContent = fmt(getDuration());
+      renderDialogue();
+
+      const lines = getLines();
+      if (prevIdx >= 0 && lines[prevIdx]) {
+        audio.addEventListener("loadedmetadata", function onLoad() {
+          audio.removeEventListener("loadedmetadata", onLoad);
+          audio.currentTime = lines[prevIdx].start;
+          if (wasPlaying) audio.play().catch(() => {});
+        });
+      }
+      statusText.textContent = mode === "normal" ? "Mode Normal siap" : "Mode Hafalan siap";
+    }
+
+    modeNormalBtn.addEventListener("click", () => switchTrack("normal"));
+    modeHafalanBtn.addEventListener("click", () => switchTrack("hafalan"));
+
+    function renderSceneTabs() {
+      const items = [{ id: 0, label: "Semua (43)" }].concat(
+        scenes.map(s => ({ id: s.id, label: `Adegan ${s.id}` }))
+      );
+      sceneTabs.innerHTML = items.map(it =>
+        `<button data-scene="${it.id}" type="button" class="${state.selectedScene === it.id ? "active" : ""}">${it.label}</button>`
+      ).join("");
+      sceneTabs.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedScene = Number(btn.dataset.scene);
+          renderSceneTabs();
+          renderDialogue();
+          if (state.selectedScene !== 0) {
+            const first = getLines().find(l => l.scene === state.selectedScene);
+            if (first) jumpToLine(first.index, !audio.paused);
+          }
+        });
+      });
+    }
+
+    function renderDialogue() {
+      const lines = getLines();
+      const filtered = state.selectedScene === 0 ? lines : lines.filter(l => l.scene === state.selectedScene);
+      let html = "";
+      let lastScene = null;
+
+      for (const l of filtered) {
+        if (l.scene !== lastScene) {
+          const sc = scenes.find(s => s.id === l.scene);
+          html += `<div class="scene-header"><span class="scene-title">${sc.title}</span><span class="scene-time">${sc.time}</span></div>`;
+          lastScene = l.scene;
+        }
+        const isFin = l.speaker === "Fin";
+        const isActive = l.index === state.activeIndex;
+        const mutedNote = state.muteRole === l.speaker ? `<span>· giliran kamu</span>` : "";
+        const actionNote = l.action ? `<span class="action-note">${l.action}</span>` : "";
+        html += `
+          <div data-idx="${l.index}" class="line-card ${isFin ? "is-fin" : ""} ${isActive ? "active" : ""}">
+            <div class="line-meta">
+              <div class="line-meta-left">
+                <span class="badge ${isFin ? "badge-fin" : "badge-kal"}">${l.speaker}</span>
+                <span class="mono">#${l.index + 1} · ${fmt(l.start)}</span>
+                ${mutedNote}
+              </div>
+              ${actionNote}
+            </div>
+            <div class="jp-text ${state.showJp ? "" : "blurred"}">${l.jp}</div>
+            <div class="rom-text ${state.showRom ? "" : "blurred"}">${l.romaji}</div>
+            <div class="id-text ${state.showId ? "" : "blurred"}">${l.id}</div>
+          </div>`;
+      }
+      dialogueList.innerHTML = html;
+
+      dialogueList.querySelectorAll(".line-card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.classList.contains("blurred")) {
+            e.target.classList.toggle("revealed");
+            return;
+          }
+          jumpToLine(Number(card.dataset.idx), true);
+        });
+      });
+    }
+
+    function setActiveCard(idx, shouldScroll = true) {
+      if (state.activeIndex === idx) return;
+      state.activeIndex = idx;
+      dialogueList.querySelectorAll(".line-card").forEach(c => {
+        c.classList.toggle("active", Number(c.dataset.idx) === idx);
+      });
+      if (shouldScroll && idx >= 0) {
+        const el = dialogueList.querySelector(`[data-idx="${idx}"]`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function applyRoleMute(idx) {
+      const lines = getLines();
+      audio.muted = idx >= 0 && idx < lines.length && state.muteRole === lines[idx].speaker;
+    }
+
+    function jumpToLine(idx, autoPlay = true) {
+      cancelShadow();
+      const lines = getLines();
+      idx = Math.max(0, Math.min(lines.length - 1, idx));
+      state.lastFinishedLine = -1;
+      audio.currentTime = lines[idx].start;
+      setActiveCard(idx, true);
+      applyRoleMute(idx);
+      statusText.textContent = `${lines[idx].speaker} · Adegan ${lines[idx].scene}`;
+      if (autoPlay) audio.play().catch(() => {});
+    }
+
+    function findCurrentLine(t) {
+      const lines = getLines();
+      for (let i = 0; i < lines.length; i++) {
+        if (t >= lines[i].start - 0.15 && t <= lines[i].end + 0.35) return i;
+      }
+      let best = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (t >= lines[i].start) best = i;
+      }
+      return best;
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (state.inShadow) {
+        cancelShadow();
+        audio.play().catch(() => {});
+        return;
+      }
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      const cur = state.activeIndex >= 0 ? state.activeIndex : 0;
+      jumpToLine(cur - 1, true);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const cur = state.activeIndex >= 0 ? state.activeIndex : -1;
+      jumpToLine(cur + 1, true);
+    });
+
+    seekBar.addEventListener("input", () => {
+      cancelShadow();
+      const dur = audio.duration || getDuration();
+      const target = (Number(seekBar.value) / 100) * dur;
+      audio.currentTime = target;
+      curTime.textContent = fmt(target);
+      state.lastFinishedLine = -1;
+    });
+
+    speedSel.addEventListener("change", () => {
+      audio.playbackRate = Number(speedSel.value);
+    });
+
+    muteRoleSel.addEventListener("change", () => {
+      state.muteRole = muteRoleSel.value;
+      applyRoleMute(state.activeIndex);
+      renderDialogue();
+    });
+
+    loopBtn.addEventListener("click", () => {
+      const order = ["off", "line", "scene"];
+      state.loopMode = order[(order.indexOf(state.loopMode) + 1) % order.length];
+      const labels = { off: "Ulangi: Mati", line: "Ulangi: 1 Baris", scene: "Ulangi: Adegan" };
+      loopBtn.textContent = labels[state.loopMode];
+      loopBtn.classList.toggle("toggled", state.loopMode !== "off");
+    });
+
+    shadowBtn.addEventListener("click", () => {
+      if (state.trackMode === "hafalan") return;
+      state.shadowPause = !state.shadowPause;
+      shadowBtn.textContent = state.shadowPause ? "Jeda Tirukan: Aktif" : "Jeda Tirukan: Mati";
+      shadowBtn.classList.toggle("toggled", state.shadowPause);
+      if (!state.shadowPause && state.inShadow) {
+        cancelShadow();
+        audio.play().catch(() => {});
+      }
+    });
+
+    function setupVisToggle(btn, key, label) {
+      btn.addEventListener("click", () => {
+        state[key] = !state[key];
+        btn.textContent = `${label}: ${state[key] ? "Tampil" : "Sembunyi"}`;
+        btn.classList.toggle("toggled", !state[key]);
+        renderDialogue();
+      });
+    }
+    setupVisToggle(togJpBtn, "showJp", "JP");
+    setupVisToggle(togRomBtn, "showRom", "Romaji");
+    setupVisToggle(togIdBtn, "showId", "Arti");
+
+    audio.addEventListener("loadedmetadata", () => {
+      totTime.textContent = fmt(audio.duration);
+    });
+
+    audio.addEventListener("play", () => {
+      playBtn.textContent = "⏸ Jeda";
+      const lines = getLines();
+      if (state.activeIndex >= 0 && lines[state.activeIndex]) {
+        statusText.textContent = `${lines[state.activeIndex].speaker} · Adegan ${lines[state.activeIndex].scene}`;
+      } else {
+        statusText.textContent = "Memutar...";
+      }
+    });
+
+    audio.addEventListener("pause", () => {
+      if (!state.inShadow) {
+        playBtn.textContent = "▶ Putar";
+        statusText.textContent = "Dijeda";
+      }
+    });
+
+    function triggerShadow(lineDur, onDone) {
+      cancelShadow();
+      state.inShadow = true;
+      audio.pause();
+      const waitSec = Math.max(2.0, Math.min(6.0, lineDur * 0.9 / (audio.playbackRate || 1)));
+      statusText.textContent = `Giliran tirukan (${waitSec.toFixed(0)}d)...`;
+      playBtn.textContent = "▶ Lanjut";
+      state.shadowTimer = setTimeout(() => {
+        state.inShadow = false;
+        state.shadowTimer = null;
+        onDone();
+      }, waitSec * 1000);
+    }
+
+    audio.addEventListener("timeupdate", () => {
+      const lines = getLines();
+      const t = audio.currentTime;
+      const dur = audio.duration || getDuration();
+      curTime.textContent = fmt(t);
+      seekBar.value = dur > 0 ? ((t / dur) * 100).toFixed(2) : 0;
+
+      const idx = findCurrentLine(t);
+      const prev = state.activeIndex;
+
+      if (idx !== -1 && idx !== prev) {
+        if (prev >= 0 && lines[prev] && t >= lines[prev].end && state.lastFinishedLine !== prev && !audio.paused) {
+          if (state.loopMode === "line") {
+            state.lastFinishedLine = prev;
+            if (state.shadowPause) {
+              triggerShadow(lines[prev].dur, () => jumpToLine(prev, true));
+              return;
+            }
+            jumpToLine(prev, true);
+            return;
+          }
+          if (state.loopMode === "scene" && lines[idx].scene !== lines[prev].scene) {
+            state.lastFinishedLine = prev;
+            const firstOfScene = lines.find(l => l.scene === lines[prev].scene);
+            if (firstOfScene) { jumpToLine(firstOfScene.index, true); return; }
+          }
+          if (state.shadowPause) {
+            state.lastFinishedLine = prev;
+            triggerShadow(lines[prev].dur, () => audio.play().catch(() => {}));
+            return;
+          }
+        }
+        setActiveCard(idx, true);
+        applyRoleMute(idx);
+        statusText.textContent = `${lines[idx].speaker} · Adegan ${lines[idx].scene}`;
+      } else if (prev >= 0 && lines[prev] && t >= lines[prev].end + 0.05 && state.lastFinishedLine !== prev && !audio.paused) {
+        if (state.loopMode === "line") {
+          state.lastFinishedLine = prev;
+          if (state.shadowPause) {
+            triggerShadow(lines[prev].dur, () => jumpToLine(prev, true));
+            return;
+          }
+          jumpToLine(prev, true);
+          return;
+        }
+        if (state.shadowPause) {
+          state.lastFinishedLine = prev;
+          triggerShadow(lines[prev].dur, () => audio.play().catch(() => {}));
+          return;
+        }
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      cancelShadow();
+      const lines = getLines();
+      if (state.loopMode === "scene") {
+        const lastScene = lines[lines.length - 1].scene;
+        const first = lines.find(l => l.scene === lastScene);
+        if (first) { jumpToLine(first.index, true); return; }
+      }
+      playBtn.textContent = "▶ Putar";
+      statusText.textContent = "Selesai";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); playBtn.click(); }
+      if (e.code === "ArrowLeft") prevBtn.click();
+      if (e.code === "ArrowRight") nextBtn.click();
+    });
+
+    totTime.textContent = fmt(getDuration());
+    modeNormalBtn.textContent = `Normal (${fmt(META.normal_duration)})`;
+    modeHafalanBtn.textContent = `Hafalan Pelan + Jeda (${fmt(META.slow_duration)})`;
+    renderSceneTabs();
+    renderDialogue();
+  </script>
+</body>
+</html>
